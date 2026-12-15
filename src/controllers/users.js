@@ -1,12 +1,15 @@
 
-const User = require('../models/users');
+import User from '../models/users.js';
 
-exports.getUsers = async (req, res) => {
+import { generateToken } from '../utils/generateToken.js';
+
+
+export const getUsers = async (req, res) => {
     const users = await User.find();
     res.json(users);
 };
 
-exports.getUserInfo = async (req, res) => {
+export const getUserInfo = async (req, res) => {
     const user = await User.findById(req.params.id);
 
     if (!user) {
@@ -16,7 +19,7 @@ exports.getUserInfo = async (req, res) => {
     res.json(user);
 };
 
-exports.createUser = async (req, res) => {
+export const createUser = async (req, res) => {
     // console.log('req.body:', req.body);
 
     const user = new User(req.body);
@@ -26,7 +29,7 @@ exports.createUser = async (req, res) => {
 };
 
 
-exports.updateUser = async  (req, res)=>{
+export const updateUser = async  (req, res)=>{
   const {id} = req.params;
 
 try{
@@ -41,3 +44,4 @@ res.status(500).send("server error")
 
 
 }
+

@@ -1,13 +1,13 @@
-const express = require('express');
+import express  from 'express'
 const router = express.Router();
 
-const {
+import {
   createBook,
   getBooks,
   getBook,
   updateBook,
   deleteBook
-} = require('../controllers/booksController');
+}  from '../controllers/booksController.js';
 
 router.post('/', createBook);
 router.get('/', getBooks);
@@ -15,4 +15,4 @@ router.get('/:id', getBook);
 router.put('/:id', updateBook);
 router.delete('/:id', deleteBook);
 
-module.exports = router;
+export default router;

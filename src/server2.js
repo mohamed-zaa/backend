@@ -1,87 +1,51 @@
-const express = require('express')
-const app = express()
-app.use(express.json())
-const PORT = 5000;
-const userRoutes = require('./routes/users')
-const postRoutes = require('./routes/posts')
-const mongoose = require('mongoose')
-const cors = require('cors');
-require('dotenv').config();
-const bookRoutes = require('./routes/books');
 
+import express from 'express';
+import mongoose from 'mongoose';
+import cors from 'cors';
+import authRoutes from './routes/auth.js';
+import dotenv from 'dotenv';
+import morgan from 'morgan';
+import { logger } from './middleware/logger.js';
+import { errorHandler } from './middleware/errorHandler.js';
 
+import userRoutes from './routes/users.js';
+import postRoutes from './routes/posts.js';
+import bookRoutes from './routes/books.js';
+import adminRoutes from './routes/admin.js';
+import { notFound } from './middleware/notfound.js';
 
+dotenv.config();
 
+const app = express();
+const PORT = process.env.PORT || 5000;
 
-let users = [
-  { id: 1, name: 'Ayaan' },
-  { id: 2, name: 'Fatima' },
-  { id: 3, name: 'Zubeyr' }
-];
-
-// Get route ka 
-
-app.use('/users', userRoutes)
-app.use('/posts', postRoutes)
+// Middleware
 app.use(cors());
-app.use('/books', bookRoutes);
+app.use(express.json());
+app.use(morgan('dev'));
+app.use(logger);
 
-app.get('/', (req ,res) => {
-    res.send('hello express')
-})
-
-
-app.get('/users', (req, res) => {
-  res.json(users);
+// Routes
+app.get('/', (req, res) => {
+  res.send('Hello Express');
 });
 
+app.use('/users', userRoutes);
+app.use('/posts', postRoutes);
+app.use('/books', bookRoutes);
+app.use('/auth', authRoutes);
+app.use('/admin', adminRoutes);
 
-// app.get('/users/:id', (req, res) => {
-//   const user = users.find(u => u.id == req.params.id);
-//   if (!user) return res.status(404).send('User not found');
-//   res.json(user);
-// });
+// Last route
+app.use(notFound);
+app.use(errorHandler);
 
-
-
-// app.get('/users/:id', (req, res) => {
-//   const user = users.find(u => u.id == req.params.id);
-//   if (!user) return res.status(404).send('User not found');
-//   res.json(user);
-// });
-
-// // post
-// app.post('/users', (req, res) => {
-//   const newUser = {
-//     id: users.length + 1,
-//     name: req.body.name
-//   };
-//   users.push(newUser);
-//   res.status(201).json(newUser);
-// });
-
-
-// // put
-
-
-// app.put('/users/:id', (req, res) => {
-//   const user = users.find(u => u.id == req.params.id);
-//   if (!user) return res.status(404).send('User not found');
-//   user.name = req.body.name;
-//   res.json(user);
-// });
-
-// // delete
-// app.delete('/users/:id', (req, res) => {
-//   users = users.filter(u => u.id != req.params.id);
-//   res.send('User deleted');
-// });
-
+// MongoDB
 mongoose.connect(process.env.MONGO_URI)
-.then(()=> console.log(" ✅ mongo db coonected"))
-.catch((err)=> console.log("✖️ connection err:",err))
+  .then(() => console.log('✅ MongoDB connected'))
+  .catch((err) => console.log('❌ Connection error:', err));
 
-    app.listen(PORT, () => {
-        console.log(`Server running at http://localhost:${PORT}`);
-})
-
+// Server
+app.listen(PORT, () => {
+  console.log(`Server running at http://localhost:${PORT}`);
+});

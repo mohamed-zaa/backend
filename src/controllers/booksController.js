@@ -1,7 +1,8 @@
-const Book = require('../models/Book');
+
+import Book from '../models/Book.js';
 
 // CREATE
-exports.createBook = async (req, res) => {
+export const createBook = async (req, res) => {
   try {
     const book = new Book(req.body);
     const savedBook = await book.save();
@@ -12,7 +13,7 @@ exports.createBook = async (req, res) => {
 };
 
 // GET ALL
-exports.getBooks = async (req, res) => {
+export const getBooks = async (req, res) => {
   try {
     const books = await Book.find();
     res.json(books);
@@ -22,7 +23,7 @@ exports.getBooks = async (req, res) => {
 };
 
 // GET ONE
-exports.getBook = async (req, res) => {
+export const getBook = async (req, res) => {
   try {
     const book = await Book.findById(req.params.id);
 
@@ -37,7 +38,7 @@ exports.getBook = async (req, res) => {
 };
 
 // UPDATE
-exports.updateBook = async (req, res) => {
+export const updateBook = async (req, res) => {
   try {
     const updatedBook = await Book.findByIdAndUpdate(
       req.params.id,
@@ -56,7 +57,7 @@ exports.updateBook = async (req, res) => {
 };
 
 // DELETE
-exports.deleteBook = async (req, res) => {
+export const deleteBook = async (req, res) => {
   try {
     const deletedBook = await Book.findByIdAndDelete(req.params.id);
 
